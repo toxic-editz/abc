@@ -1,3 +1,61 @@
+PROGRAM 1
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() 
+{
+    pid_t pid;   // process ID variable
+    int status;  // to store child exit status
+    printf("Parent Process Started (PID: %d)\n", getpid());
+
+    // Create a new process
+    pid = fork();   // fork() returns 0 to child, child's PID to parent
+
+    if (pid < 0)
+ {
+        // fork failed
+        perror("fork failed");
+        exit(1);
+    }
+
+    else if (pid == 0) 
+{
+        // This block executes in the child process
+        printf("\n[Child] Child Process Created Successfully!\n");
+        printf("[Child] Process ID (PID): %d\n", getpid());
+        printf("[Child] Parent ID (PPID): %d\n", getppid());
+
+        // Execute a new program using exec()
+        printf("[Child] Executing 'ls -l' command using exec()\n");
+        execl("/bin/ls", "ls", "-l", NULL);
+
+        // If exec() fails, control comes here
+        perror("exec failed");
+        exit(2); // terminate the child process
+    }
+    else
+ {
+        // This block executes in the parent process
+        printf("\n[Parent] Waiting for child process (PID: %d) to complete...\n", pid);
+
+        // Wait for child process to finish
+        wait(&status);
+        printf("[Parent] Child process completed.\n");
+        // Check child termination status
+        if (WIFEXITED(status))
+            printf("[Parent] Child exited normally with status %d.\n", WEXITSTATUS(status));
+        else if (WIFSIGNALED(status))
+            printf("[Parent] Child terminated due to signal %d.\n", WTERMSIG(status));
+        printf("[Parent] Parent process terminating.\n");
+    }
+    return 0;
+}
+
+
+
+
 PROGRAM 2 A
 
 #include<stdio.h>
